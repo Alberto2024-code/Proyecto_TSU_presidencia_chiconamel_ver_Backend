@@ -1,8 +1,9 @@
 import db from '../conf/BD.js';
 
+//funcion que permite traer todos los datos de la tabla usuarios
 export const getUsuarios = async () => {
     try {
-        // Corregido: Le damos el alias 'nombre_rol' a r.rol para que no choque con us.rol
+        
         const [rows] = await db.query(`
             SELECT 
                 us.id_usuario, 
@@ -23,42 +24,86 @@ export const getUsuarios = async () => {
         console.error('Error al obtener los usuarios:', error);
     }
 }
-
+//buscar usuarios por id
 export const buscarUsuarioPorId = async (id) => {
     try {
-        // Corregido: id cambiado a id_usuario
         const [rows] = await db.query('SELECT * FROM usuarios WHERE id_usuario = ?', [id]);
-        return rows[0];
+        return rows[0]; // Retorna el primer usuario encontrado
     } catch (error) {
-        console.error('Error al buscar el usuario:', error);
+        console.error('Error al buscar el usuario en la BD:', error);
+        throw error;
     }
 };
 
-export const createUsuario = async (nombre, usuario, password) => {
+// Funcion que permite crear un nuevo usuario
+
+export const createUsuario = async (nombre, apellido_paterno, apellido_materno, usuario, password, rol, estado) => {
     try {
-        const [result] = await db.query('INSERT INTO usuarios (nombre, usuario, password) VALUES (?, ?, ?)', [nombre, usuario, password]);
-        return { id: result.insertId, nombre, usuario, password };
+        const [result] = await db.query(
+            'INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, usuario, password, rol, estado) VALUES (?, ?, ?, ?, ?, ?, ?)', 
+            [nombre, apellido_paterno, apellido_materno, usuario, password, rol, estado]
+        );
+        
+        // 🌟 LA CORRECCIÓN AQUÍ: Agregamos el "|| null" para blindar el objeto de retorno
+        return { 
+            id_usuario: result.insertId || null, 
+            nombre, 
+            apellido_paterno, 
+            apellido_materno, 
+            usuario, 
+            rol, 
+            estado 
+        };
     } catch (error) {
-        console.error('Error al crear el usuario:', error);
+        console.error('Error al crear el usuario en el modelo:', error);
+        throw error; 
     }   
-}
-
-export const updateUsuarios = async (id, nombre,Apellido_paterno,Apellido_Materno, usuario, password) => {
+};
+//Funcion para actualizar los datos del usuario
+export const updateUsuarios = async (id, nombre, Apellido_Paterno, Apellido_Materno, usuario, rol, estado) => {
     try {
-        // Corregido: id cambiado a id_usuario al final
-        const [result] = await db.query('UPDATE usuarios SET nombre = ?,Apellido_Paterno = ?,Apellido_Materno = ? ,usuario = ?, password = ? WHERE id_usuario = ?', [nombre, usuario, password, id]);
-        return { id, nombre, Apellido_paterno,Apellido_Materno, usuario, password };
+       
+        const [result] = await db.query(
+            'UPDATE usuarios SET nombre = ?, Apellido_Paterno = ?, Apellido_Materno = ?, usuario = ?, rol = ?, estado = ? WHERE id_usuario = ?', 
+            [nombre, Apellido_Paterno, Apellido_Materno, usuario, rol, estado, id] 
+        );
+        
+        if (result.affectedRows === 0) return null;
+
+       
+        return { id, nombre, Apellido_Paterno, Apellido_Materno, usuario, rol, estado };
     } catch (error) {
-        console.error('Error al actualizar el usuario:', error);
+        console.error('Error al actualizar el usuario en la BD:', error);
+        throw error; 
     }
 };
 
+// Funcion Eliminar usuario por ID
 export const deleteUsuario = async (id) => {
     try {
-        // Corregido: FRON cambiado a FROM, e id cambiado a id_usuario
         const [result] = await db.query('DELETE FROM usuarios WHERE id_usuario = ?', [id]);
+        
         return result.affectedRows > 0;
     } catch (error) {
-        console.error('Error al eliminar el usuario:', error);
+        console.error('Error al eliminar el usuario en el modelo:', error);
+        throw error; 
+    }
+};
+
+// Función corregida para Chiconamel (Busca solo por usuario para poder usar Bcrypt en el controlador)
+export const loginUsuarioBD = async (usuario) => {
+    try {
+        // 🚀 CORRECCIÓN: Agregamos 'password' al SELECT y quitamos el 'AND password = ?'
+        const [rows] = await db.query(
+            'SELECT id_usuario, nombre, usuario, password, rol, estado FROM usuarios WHERE usuario = ?',
+            [usuario]
+        );
+
+        if (rows.length === 0) return null;
+
+        return rows; // Regresamos las filas para que el controlador haga el desestructurado [rows]
+    } catch (error) {
+        console.error('Error al validar credenciales en la base de datos:', error);
+        throw error;
     }
 };

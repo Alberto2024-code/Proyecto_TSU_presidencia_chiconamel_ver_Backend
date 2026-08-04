@@ -4,6 +4,9 @@ const router = Router()
 
 
 router.get('/', ctrl.getUsuarios);
-router.get('/usuarios/:id', ctrl.buscarUsuarioPorId);
-router.post('/usuarios', ctrl.createUsuario);
+router.get('/:id', ctrl.buscarUsuarioPorId);
+router.get('/login',ctrl.loginUsuario);
+router.post('/incert', ctrl.createUsuario);
+router.put('/Update/:id',ctrl.updateUsuarios);
+router.delete('/Delete/:id',ctrl.deleteUsuario);
 export default router

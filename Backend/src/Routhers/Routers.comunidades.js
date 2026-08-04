@@ -4,7 +4,7 @@ const router = Router()
 
 // rutas publicas 
 router.get('/comunidades', ctrl.getComunidades);
-router.post('/comunidades', ctrl.createComunidad);
-
-
+router.post('/create_comunidad', ctrl.createComunidad);
+router.post('/create_domicilio', ctrl.createDomicilio);
+router.get('/comunidad', ctrl.getcomunidad);
 export default router
